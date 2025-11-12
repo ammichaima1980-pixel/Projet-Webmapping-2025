@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Carte Interactive de Température du Maroc 2025 - Par Région</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        #container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Sidebar Styles */
+        #sidebar {
+            width: 350px;
+            background: white;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            overflow-y: auto;
+            z-index: 1000;
+        }
+
+        .sidebar-header {
+            background: linear-gradient(135deg, #2d3436 0%, #000000 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .sidebar-header h3 {
+            margin: 0;
+            font-size: 1.4em;
+        }
+
+        .sidebar-content {
+            padding: 20px;
+        }
+
+        /* Carte */
+        #map-container {
+            flex: 1;
+            position: relative;
+        }
+
+        #map {
+            height: 100%;
+            width: 100%;
+        }
+
+        /* Contrôles */
+        .control-group {
+            margin-bottom: 25px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .control-group h4 {
+            margin-bottom: 15px;
+            color: #2d3436;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Boutons */
+        .btn-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        /* Sélecteur de région */
+        .region-selector {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #667eea;
+            border-radius: 5px;
+            font-size: 1em;
+            margin: 10px 0;
+        }
+
+        /* Sélecteur de mois */
+        .month-selector {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #28a745;
+            border-radius: 5px;
+            font-size: 1em;
+            margin: 10px 0;
+            background: white;
+        }
+
+        /* Toolbar */
+        .toolbar {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 1000;
+            display: flex;
+            gap: 10px;
+        }
+
+        .toolbar-btn {
+            background: white;
+            border: none;
+            border-radius: 5px;
+            padding: 10px 15px;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: 500;
+        }
+
+        /* Statistiques */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid #667eea;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+            margin: 5px 0;
+        }
+
+        .stat-label {
+            font-size: 0.8em;
+            color: #666;
+        }
+
+        /* Chart Container */
+        .chart-container {
+            height: 200px;
+            margin: 15px 0;
+        }
+
+        /* Info Panel */
+        .info-panel {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 1000;
+            max-width: 300px;
+            display: none;
+        }
+
+        .info-panel h4 {
+            margin: 0 0 10px 0;
+            color: #2d3436;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 5px;
+        }
+
+        .region-details {
+            font-size: 0.9em;
+            color: #555;
+        }
+
+        .region-details div {
+            margin: 5px 0;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .region-details .value {
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        /* Indicateur de mois */
+        .month-indicator {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 10px 15px;
+            border-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            z-index: 1000;
+            font-weight: bold;
+            color: #2d3436;
+            border-left: 4px solid #28a745;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            #container {
+                flex-direction: column;
+            }
+            #sidebar {
+                width: 100%;
+                height: 40vh;
+            }
+            .info-panel {
+                bottom: 10px;
+                left: 10px;
+                right: 10px;
+                max-width: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="container">
+        <!-- Sidebar de Contrôles -->
+        <div id="sidebar">
+            <div class="sidebar-header">
+                <h3>🌡️ Carte Interactive de Température du Maroc 2025</h3>
+                <small>Projet Webmapping_Ammi Chaima - Analyse par Région</small>
+            </div>
+            
+            <div class="sidebar-content">
+                <!-- Sélecteur de Mois -->
+                <div class="control-group">
+                    <h4><i class="fas fa-calendar-alt"></i> Sélection du Mois</h4>
+                    <select id="month-selector" class="month-selector">
+                        <option value="1">Janvier</option>
+                        <option value="2">Février</option>
+                        <option value="3">Mars</option>
+                        <option value="4">Avril</option>
+                        <option value="5">Mai</option>
+                        <option value="6">Juin</option>
+                        <option value="7">Juillet</option>
+                        <option value="8">Août</option>
+                        <option value="9">Septembre</option>
+                        <option value="10">Octobre</option>
+                        <option value="11">Novembre</option>
+                        <option value="12">Décembre</option>
+                    </select>
+                    <div style="display: flex; gap: 10px; margin-top: 10px;">
+                        <button class="btn btn-success" onclick="previousMonth()">
+                            <i class="fas fa-chevron-left"></i> Mois précédent
+                        </button>
+                        <button class="btn btn-success" onclick="nextMonth()">
+                            Mois suivant <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sélecteur de Région -->
+                <div class="control-group">
+                    <h4><i class="fas fa-map-marker-alt"></i> Sélection de Région</h4>
+                    <select id="region-selector" class="region-selector">
+                        <option value="all">Toutes les régions</option>
+                        <option value="Tanger-Tétouan-Al Hoceïma">Tanger-Tétouan-Al Hoceïma</option>
+                        <option value="L'Oriental">L'Oriental</option>
+                        <option value="Fès-Meknès">Fès-Meknès</option>
+                        <option value="Rabat-Salé-Kénitra">Rabat-Salé-Kénitra</option>
+                        <option value="Béni Mellal-Khénifra">Béni Mellal-Khénifra</option>
+                        <option value="Casablanca-Settat">Casablanca-Settat</option>
+                        <option value="Marrakech-Safi">Marrakech-Safi</option>
+                        <option value="Drâa-Tafilalet">Drâa-Tafilalet</option>
+                        <option value="Souss-Massa">Souss-Massa</option>
+                        <option value="Guelmim-Oued Noun">Guelmim-Oued Noun</option>
+                        <option value="Laâyoune-Sakia El Hamra">Laâyoune-Sakia El Hamra</option>
+                        <option value="Dakhla-Oued Ed-Dahab">Dakhla-Oued Ed-Dahab</option>
+                    </select>
+                </div>
+
+                <!-- Contrôles de Visualisation -->
+                <div class="control-group">
+                    <h4><i class="fas fa-palette"></i> Fond de Carte</h4>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="setBaseMap('standard')">
+                            <i class="fas fa-map"></i> Standard
+                        </button>
+                        <button class="btn btn-secondary" onclick="setBaseMap('satellite')">
+                            <i class="fas fa-satellite"></i> Satellite
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Mode d'Affichage -->
+                <div class="control-group">
+                    <h4><i class="fas fa-layer-group"></i> Mode d'Affichage</h4>
+                    <div class="btn-group">
+                        <button class="btn btn-success" onclick="showRegionalMap()">
+                            <i class="fas fa-map-marked-alt"></i> Carte Régionale
+                        </button>
+                        <button class="btn btn-primary" onclick="showRegionalHeatmap()">
+                            <i class="fas fa-fire"></i> Heatmap
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Statistiques Régionales -->
+                <div class="control-group">
+                    <h4><i class="fas fa-chart-pie"></i> Statistiques de la Région</h4>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-value" id="region-avg-temp">--°C</div>
+                            <div class="stat-label">Moyenne</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="region-max-temp">--°C</div>
+                            <div class="stat-label">Maximum</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="region-min-temp">--°C</div>
+                            <div class="stat-label">Minimum</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="region-name">--</div>
+                            <div class="stat-label">Région</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analyse Comparative -->
+                <div class="control-group">
+                    <h4><i class="fas fa-chart-bar"></i> Analyse Comparative</h4>
+                    <div class="chart-container">
+                        <canvas id="regional-comparison-chart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Instructions -->
+                <div class="control-group">
+                    <h4><i class="fas fa-mouse-pointer"></i> Instructions</h4>
+                    <div style="font-size: 0.9em; color: #666; line-height: 1.4;">
+                        <p>🗓️ <strong>Changez le mois</strong> pour voir l'évolution temporelle</p>
+                        <p>🖱️ <strong>Cliquez sur une région</strong> pour voir ses détails</p>
+                        <p>🗺️ Utilisez les boutons pour <strong>changer le fond de carte</strong></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Carte -->
+        <div id="map-container">
+            <!-- Toolbar -->
+            <div class="toolbar">
+                <button class="toolbar-btn" onclick="toggleFullscreen()">
+                    <i class="fas fa-expand"></i> Plein écran
+                </button>
+                <button class="toolbar-btn" onclick="exportRegionalData()">
+                    <i class="fas fa-download"></i> Exporter
+                </button>
+                <button class="toolbar-btn" onclick="resetView()">
+                    <i class="fas fa-home"></i> Vue d'ensemble
+                </button>
+            </div>
+
+            <!-- Indicateur de mois actuel -->
+            <div id="month-indicator" class="month-indicator">
+                📅 Mois: <span id="current-month">Janvier</span>
+            </div>
+
+            <!-- Panel d'information région -->
+            <div id="region-info-panel" class="info-panel">
+                <h4 id="info-region-name">Région</h4>
+                <div class="region-details">
+                    <div>
+                        <span>Température moyenne:</span>
+                        <span id="info-avg-temp" class="value">--°C</span>
+                    </div>
+                    <div>
+                        <span>Température max:</span>
+                        <span id="info-max-temp" class="value">--°C</span>
+                    </div>
+                    <div>
+                        <span>Température min:</span>
+                        <span id="info-min-temp" class="value">--°C</span>
+                    </div>
+                    <div>
+                        <span>Points de mesure:</span>
+                        <span id="info-data-points" class="value">--</span>
+                    </div>
+                    <div>
+                        <span>Climat:</span>
+                        <span id="info-climate" class="value">--</span>
+                    </div>
+                    <div>
+                        <span>Mois:</span>
+                        <span id="info-month" class="value">--</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="map"></div>
+        </div>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <!-- Heatmap Plugin -->
+    <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+    
+    <script>
+        // Définition des régions administratives du Maroc avec leurs caractéristiques
+        const regionsMaroc = {
+            "Tanger-Tétouan-Al Hoceïma": {
+                bounds: [[35.0, -6.0], [35.8, -5.0]],
+                center: [35.4, -5.5],
+                color: '#FF6B6B',
+                climate: "Méditerranéen"
+            },
+            "L'Oriental": {
+                bounds: [[32.0, -3.0], [35.0, -1.5]],
+                center: [33.5, -2.25],
+                color: '#4ECDC4',
+                climate: "Continental"
+            },
+            "Fès-Meknès": {
+                bounds: [[33.0, -5.5], [34.5, -4.0]],
+                center: [33.75, -4.75],
+                color: '#45B7D1',
+                climate: "Méditerranéen"
+            },
+            "Rabat-Salé-Kénitra": {
+                bounds: [[33.5, -7.0], [34.5, -6.0]],
+                center: [34.0, -6.5],
+                color: '#96CEB4',
+                climate: "Atlantique"
+            },
+            "Béni Mellal-Khénifra": {
+                bounds: [[32.0, -6.5], [33.5, -5.0]],
+                center: [32.75, -5.75],
+                color: '#FFEAA7',
+                climate: "Montagnard"
+            },
+            "Casablanca-Settat": {
+                bounds: [[32.5, -8.5], [33.8, -7.0]],
+                center: [33.15, -7.75],
+                color: '#DDA0DD',
+                climate: "Atlantique"
+            },
+            "Marrakech-Safi": {
+                bounds: [[31.0, -9.5], [32.5, -7.5]],
+                center: [31.75, -8.5],
+                color: '#98D8C8',
+                climate: "Semi-aride"
+            },
+            "Drâa-Tafilalet": {
+                bounds: [[30.0, -6.0], [32.0, -4.0]],
+                center: [31.0, -5.0],
+                color: '#F7DC6F',
+                climate: "Désertique"
+            },
+            "Souss-Massa": {
+                bounds: [[29.5, -10.0], [31.0, -8.0]],
+                center: [30.25, -9.0],
+                color: '#BB8FCE',
+                climate: "Semi-aride"
+            },
+            "Guelmim-Oued Noun": {
+                bounds: [[28.0, -10.5], [29.5, -8.5]],
+                center: [28.75, -9.5],
+                color: '#85C1E9',
+                climate: "Désertique"
+            },
+            "Laâyoune-Sakia El Hamra": {
+                bounds: [[26.0, -13.0], [28.0, -10.5]],
+                center: [27.0, -11.75],
+                color: '#F8C471',
+                climate: "Désertique"
+            },
+            "Dakhla-Oued Ed-Dahab": {
+                bounds: [[22.0, -17.0], [26.0, -13.0]],
+                center: [24.0, -15.0],
+                color: '#82E0AA',
+                climate: "Désertique"
+            }
+        };
+
+        // Modèles de température par mois pour chaque région (valeurs réalistes)
+        const monthlyTemperatureModels = {
+            "Tanger-Tétouan-Al Hoceïma": [12, 13, 15, 17, 20, 23, 26, 26, 24, 20, 16, 13],
+            "L'Oriental": [10, 12, 15, 18, 22, 27, 31, 30, 26, 20, 15, 11],
+            "Fès-Meknès": [11, 13, 16, 18, 22, 26, 30, 30, 26, 21, 16, 12],
+            "Rabat-Salé-Kénitra": [13, 14, 16, 18, 20, 23, 25, 25, 24, 21, 17, 14],
+            "Béni Mellal-Khénifra": [10, 12, 15, 18, 22, 26, 30, 29, 25, 20, 15, 11],
+            "Casablanca-Settat": [14, 15, 16, 18, 20, 22, 24, 24, 23, 21, 18, 15],
+            "Marrakech-Safi": [14, 16, 18, 20, 23, 27, 31, 31, 28, 24, 19, 15],
+            "Drâa-Tafilalet": [12, 14, 18, 22, 26, 31, 35, 34, 30, 24, 18, 13],
+            "Souss-Massa": [15, 16, 18, 20, 22, 24, 26, 26, 25, 23, 19, 16],
+            "Guelmim-Oued Noun": [16, 17, 19, 21, 23, 25, 28, 28, 27, 24, 20, 17],
+            "Laâyoune-Sakia El Hamra": [17, 18, 20, 21, 23, 24, 26, 27, 26, 24, 21, 18],
+            "Dakhla-Oued Ed-Dahab": [18, 19, 20, 21, 22, 23, 24, 25, 25, 24, 22, 20]
+        };
+
+        // Noms des mois
+        const monthNames = [
+            "Janvier", "Février", "Mars", "Avril", "Mai", "Juin",
+            "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"
+        ];
+
+        // Variables globales
+        let map;
+        let regionalLayers = {};
+        let currentRegion = 'all';
+        let currentMonth = 0; // 0-11 pour Janvier-Décembre
+        let regionalData = {};
+        let comparisonChart;
+        let baseLayers = {};
+        let currentBaseLayer = 'standard';
+
+        // Génération de données de température par région et par mois
+        function generateRegionalTemperatureData() {
+            const allRegionalData = {};
+            
+            // Générer pour chaque mois
+            for (let month = 0; month < 12; month++) {
+                allRegionalData[month] = {};
+                
+                Object.keys(regionsMaroc).forEach(regionName => {
+                    const region = regionsMaroc[regionName];
+                    const data = [];
+                    const gridSize = 0.3;
+                    
+                    // Température de base pour ce mois et cette région
+                    const baseTemp = monthlyTemperatureModels[regionName][month];
+                    
+                    // Générer des points dans les limites de la région
+                    for (let lat = region.bounds[0][0]; lat <= region.bounds[1][0]; lat += gridSize) {
+                        for (let lon = region.bounds[0][1]; lon <= region.bounds[1][1]; lon += gridSize) {
+                            const temp = baseTemp + (Math.random() * 6 - 3); // Variation de ±3°C
+                            data.push({
+                                lat: parseFloat(lat.toFixed(3)),
+                                lon: parseFloat(lon.toFixed(3)),
+                                temp: parseFloat(temp.toFixed(1)),
+                                region: regionName,
+                                month: month
+                            });
+                        }
+                    }
+                    
+                    allRegionalData[month][regionName] = data;
+                });
+            }
+            
+            return allRegionalData;
+        }
+
+        // Obtenir les données pour le mois actuel
+        function getCurrentMonthData() {
+            return regionalData[currentMonth] || {};
+        }
+
+        // Initialisation
+        function initMap() {
+            // Créer la carte
+            map = L.map('map').setView([29, -8], 5);
+            
+            // Définir les couches de base
+            baseLayers.standard = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap'
+            });
+            
+            baseLayers.satellite = L.tileLayer('https://{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
+                maxZoom: 20,
+                subdomains: ['mt0','mt1','mt2','mt3'],
+                attribution: '© Google Satellite'
+            });
+            
+            // Ajouter la couche standard par défaut
+            baseLayers.standard.addTo(map);
+            
+            // Générer les données
+            regionalData = generateRegionalTemperatureData();
+            
+            // Afficher toutes les régions par défaut
+            showAllRegions();
+            
+            // Initialiser le graphique comparatif
+            initComparisonChart();
+            
+            // Mettre à jour les statistiques
+            updateRegionalStatistics('all');
+            
+            // Mettre à jour l'indicateur de mois
+            updateMonthIndicator();
+        }
+
+        // Afficher toutes les régions avec interactivité
+        function showAllRegions() {
+            clearRegionalLayers();
+            const currentData = getCurrentMonthData();
+            
+            Object.keys(regionsMaroc).forEach(regionName => {
+                const region = regionsMaroc[regionName];
+                const data = currentData[regionName] || [];
+                
+                // Créer un rectangle interactif pour la région
+                const regionRect = L.rectangle(region.bounds, {
+                    color: region.color,
+                    fillColor: region.color,
+                    fillOpacity: 0.4,
+                    weight: 2
+                }).addTo(map);
+                
+                // Ajouter les événements de souris
+                regionRect.on('click', function(e) {
+                    onRegionClick(regionName, e.latlng);
+                });
+                
+                regionRect.on('mouseover', function() {
+                    regionRect.setStyle({
+                        fillOpacity: 0.7,
+                        weight: 3
+                    });
+                });
+                
+                regionRect.on('mouseout', function() {
+                    if (currentRegion !== regionName) {
+                        regionRect.setStyle({
+                            fillOpacity: 0.4,
+                            weight: 2
+                        });
+                    }
+                });
+                
+                // Ajouter un label au centre de la région
+                const avgTemp = data.length > 0 ? 
+                    (data.reduce((sum, point) => sum + point.temp, 0) / data.length).toFixed(1) : '--';
+                
+                const label = L.marker(region.center, {
+                    icon: L.divIcon({
+                        className: 'region-label',
+                        html: `<div style="background: ${region.color}; color: white; padding: 5px 10px; border-radius: 15px; font-weight: bold; border: 2px solid white; cursor: pointer; text-align: center;">
+                                <div>${regionName}</div>
+                                <div style="font-size: 0.8em;">${avgTemp}°C</div>
+                              </div>`,
+                        iconSize: [140, 50]
+                    })
+                }).addTo(map);
+                
+                label.on('click', function(e) {
+                    onRegionClick(regionName, e.latlng);
+                });
+                
+                // Stocker les couches
+                regionalLayers[regionName] = {
+                    rectangle: regionRect,
+                    label: label,
+                    data: data
+                };
+            });
+        }
+
+        // Gestionnaire du clic sur une région
+        function onRegionClick(regionName, latlng) {
+            const region = regionsMaroc[regionName];
+            const currentData = getCurrentMonthData();
+            const data = currentData[regionName] || [];
+            
+            // Mettre à jour la région courante
+            currentRegion = regionName;
+            document.getElementById('region-selector').value = regionName;
+            
+            // Mettre en évidence la région cliquée
+            highlightRegion(regionName);
+            
+            // Mettre à jour les statistiques
+            updateRegionalStatistics(regionName);
+            
+            // Afficher le panel d'information
+            showRegionInfoPanel(regionName, data, latlng);
+            
+            // Zoom sur la région
+            map.fitBounds(region.bounds, { padding: [20, 20] });
+        }
+
+        // Mettre en évidence une région
+        function highlightRegion(regionName) {
+            // Réinitialiser toutes les régions
+            Object.keys(regionalLayers).forEach(name => {
+                const layer = regionalLayers[name];
+                layer.rectangle.setStyle({
+                    fillOpacity: 0.4,
+                    weight: 2
+                });
+            });
+            
+            // Mettre en évidence la région sélectionnée
+            if (regionalLayers[regionName]) {
+                regionalLayers[regionName].rectangle.setStyle({
+                    fillOpacity: 0.8,
+                    weight: 4
+                });
+            }
+        }
+
+        // Afficher le panel d'information de la région
+        function showRegionInfoPanel(regionName, data, latlng) {
+            const panel = document.getElementById('region-info-panel');
+            const region = regionsMaroc[regionName];
+            const temps = data.map(p => p.temp);
+            const avgTemp = temps.length > 0 ? temps.reduce((a, b) => a + b, 0) / temps.length : 0;
+            const maxTemp = temps.length > 0 ? Math.max(...temps) : 0;
+            const minTemp = temps.length > 0 ? Math.min(...temps) : 0;
+            
+            // Mettre à jour le contenu
+            document.getElementById('info-region-name').textContent = regionName;
+            document.getElementById('info-avg-temp').textContent = avgTemp.toFixed(1) + '°C';
+            document.getElementById('info-max-temp').textContent = maxTemp.toFixed(1) + '°C';
+            document.getElementById('info-min-temp').textContent = minTemp.toFixed(1) + '°C';
+            document.getElementById('info-data-points').textContent = data.length;
+            document.getElementById('info-climate').textContent = region.climate;
+            document.getElementById('info-month').textContent = monthNames[currentMonth];
+            
+            // Positionner et afficher le panel
+            panel.style.display = 'block';
+        }
+
+        // Cacher le panel d'information
+        function hideRegionInfoPanel() {
+            document.getElementById('region-info-panel').style.display = 'none';
+        }
+
+        // Afficher une région spécifique
+        function showSpecificRegion(regionName) {
+            clearRegionalLayers();
+            currentRegion = regionName;
+            const currentData = getCurrentMonthData();
+            
+            const region = regionsMaroc[regionName];
+            const data = currentData[regionName] || [];
+            
+            if (region && data) {
+                // Zoom sur la région
+                map.fitBounds(region.bounds, { padding: [20, 20] });
+                
+                // Afficher la région sélectionnée
+                const regionRect = L.rectangle(region.bounds, {
+                    color: region.color,
+                    fillColor: region.color,
+                    fillOpacity: 0.6,
+                    weight: 3
+                }).addTo(map);
+                
+                // Ajouter les points de données
+                data.forEach(point => {
+                    L.circleMarker([point.lat, point.lon], {
+                        radius: 6,
+                        fillColor: getTemperatureColor(point.temp),
+                        color: '#000',
+                        weight: 1,
+                        fillOpacity: 0.7
+                    }).addTo(map).bindPopup(`
+                        <div style="text-align: center;">
+                            <div style="font-size: 1.2em; font-weight: bold; color: ${getTemperatureColor(point.temp)};">
+                                ${point.temp}°C
+                            </div>
+                            <div style="color: #666; font-size: 0.9em;">
+                                📍 ${point.lat.toFixed(3)}°N, ${point.lon.toFixed(3)}°E<br>
+                                🏞️ ${regionName}<br>
+                                📅 ${monthNames[currentMonth]}
+                            </div>
+                        </div>
+                    `);
+                });
+                
+                regionalLayers[regionName] = {
+                    rectangle: regionRect,
+                    data: data
+                };
+                
+                // Afficher les informations
+                updateRegionalStatistics(regionName);
+                showRegionInfoPanel(regionName, data, region.center);
+            }
+        }
+
+        // Heatmap régional
+        function showRegionalHeatmap() {
+            clearRegionalLayers();
+            hideRegionInfoPanel();
+            const currentData = getCurrentMonthData();
+            
+            if (currentRegion === 'all') {
+                // Heatmap pour toutes les régions
+                const allHeatData = [];
+                Object.keys(currentData).forEach(regionName => {
+                    currentData[regionName].forEach(point => {
+                        allHeatData.push([point.lat, point.lon, point.temp]);
+                    });
+                });
+                
+                L.heatLayer(allHeatData, {
+                    radius: 25,
+                    blur: 15,
+                    maxZoom: 8,
+                    gradient: {
+                        0.1: '#1a9850',
+                        0.3: '#91cf60', 
+                        0.5: '#d9ef8b',
+                        0.7: '#fee08b',
+                        0.9: '#fc8d59',
+                        1.0: '#d73027'
+                    }
+                }).addTo(map);
+            } else {
+                // Heatmap pour une région spécifique
+                const regionData = currentData[currentRegion] || [];
+                const heatData = regionData.map(point => [point.lat, point.lon, point.temp]);
+                
+                L.heatLayer(heatData, {
+                    radius: 20,
+                    blur: 10,
+                    maxZoom: 10,
+                    gradient: {
+                        0.1: '#1a9850',
+                        0.3: '#91cf60', 
+                        0.5: '#d9ef8b',
+                        0.7: '#fee08b',
+                        0.9: '#fc8d59',
+                        1.0: '#d73027'
+                    }
+                }).addTo(map);
+                
+                // Afficher les limites de la région
+                const region = regionsMaroc[currentRegion];
+                L.rectangle(region.bounds, {
+                    color: region.color,
+                    fillColor: region.color,
+                    fillOpacity: 0.1,
+                    weight: 2
+                }).addTo(map);
+            }
+        }
+
+        // Changer le mois
+        function changeMonth(newMonth) {
+            currentMonth = newMonth;
+            document.getElementById('month-selector').value = (newMonth + 1).toString();
+            updateMonthIndicator();
+            
+            // Recréer la visualisation avec les nouvelles données
+            if (currentRegion === 'all') {
+                showAllRegions();
+            } else {
+                showSpecificRegion(currentRegion);
+            }
+            
+            // Mettre à jour les statistiques
+            updateRegionalStatistics(currentRegion);
+            
+            // Mettre à jour le graphique comparatif
+            updateComparisonChart();
+        }
+
+        // Mois précédent
+        function previousMonth() {
+            let newMonth = currentMonth - 1;
+            if (newMonth < 0) newMonth = 11;
+            changeMonth(newMonth);
+        }
+
+        // Mois suivant
+        function nextMonth() {
+            let newMonth = currentMonth + 1;
+            if (newMonth > 11) newMonth = 0;
+            changeMonth(newMonth);
+        }
+
+        // Mettre à jour l'indicateur de mois
+        function updateMonthIndicator() {
+            document.getElementById('current-month').textContent = monthNames[currentMonth];
+        }
+
+        // Changer le fond de carte
+        function setBaseMap(type) {
+            // Retirer la couche actuelle
+            if (baseLayers[currentBaseLayer]) {
+                map.removeLayer(baseLayers[currentBaseLayer]);
+            }
+            
+            // Ajouter la nouvelle couche
+            if (baseLayers[type]) {
+                baseLayers[type].addTo(map);
+                currentBaseLayer = type;
+            }
+        }
+
+        // Nettoyer les couches régionales
+        function clearRegionalLayers() {
+            Object.keys(regionalLayers).forEach(regionName => {
+                const layers = regionalLayers[regionName];
+                if (layers.rectangle) map.removeLayer(layers.rectangle);
+                if (layers.label) map.removeLayer(layers.label);
+            });
+            regionalLayers = {};
+        }
+
+        // Fonction utilitaire pour la température moyenne d'une région
+        function getRegionAverageTemp(regionName) {
+            const currentData = getCurrentMonthData();
+            const data = currentData[regionName] || [];
+            const temps = data.map(p => p.temp);
+            return temps.length > 0 ? temps.reduce((a, b) => a + b, 0) / temps.length : 0;
+        }
+
+        // Fonction de couleur pour la température
+        function getTemperatureColor(temp) {
+            if (temp < 10) return '#1a9850';
+            if (temp < 15) return '#91cf60';
+            if (temp < 20) return '#d9ef8b';
+            if (temp < 25) return '#fee08b';
+            if (temp < 30) return '#fc8d59';
+            return '#d73027';
+        }
+
+        // Mettre à jour les statistiques régionales
+        function updateRegionalStatistics(regionName) {
+            const currentData = getCurrentMonthData();
+            
+            if (regionName === 'all') {
+                // Statistiques nationales
+                const allTemps = [];
+                Object.keys(currentData).forEach(region => {
+                    currentData[region].forEach(point => {
+                        allTemps.push(point.temp);
+                    });
+                });
+                
+                const avg = allTemps.length > 0 ? allTemps.reduce((a, b) => a + b, 0) / allTemps.length : 0;
+                const max = allTemps.length > 0 ? Math.max(...allTemps) : 0;
+                const min = allTemps.length > 0 ? Math.min(...allTemps) : 0;
+                
+                document.getElementById('region-avg-temp').textContent = avg.toFixed(1) + '°C';
+                document.getElementById('region-max-temp').textContent = max.toFixed(1) + '°C';
+                document.getElementById('region-min-temp').textContent = min.toFixed(1) + '°C';
+                document.getElementById('region-name').textContent = 'National';
+            } else {
+                // Statistiques régionales
+                const data = currentData[regionName] || [];
+                const temps = data.map(p => p.temp);
+                const avg = temps.length > 0 ? temps.reduce((a, b) => a + b, 0) / temps.length : 0;
+                const max = temps.length > 0 ? Math.max(...temps) : 0;
+                const min = temps.length > 0 ? Math.min(...temps) : 0;
+                
+                document.getElementById('region-avg-temp').textContent = avg.toFixed(1) + '°C';
+                document.getElementById('region-max-temp').textContent = max.toFixed(1) + '°C';
+                document.getElementById('region-min-temp').textContent = min.toFixed(1) + '°C';
+                document.getElementById('region-name').textContent = regionName;
+            }
+        }
+
+        // Initialiser le graphique comparatif
+        function initComparisonChart() {
+            const ctx = document.getElementById('regional-comparison-chart').getContext('2d');
+            
+            comparisonChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(regionsMaroc),
+                    datasets: [{
+                        label: 'Température Moyenne (°C)',
+                        data: [],
+                        backgroundColor: Object.keys(regionsMaroc).map(region => regionsMaroc[region].color),
+                        borderColor: '#2d3436',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        title: {
+                            display: true,
+                            text: 'Comparaison des Régions'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            title: {
+                                display: true,
+                                text: '°C'
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                maxRotation: 45,
+                                minRotation: 45
+                            }
+                        }
+                    }
+                }
+            });
+            
+            updateComparisonChart();
+        }
+
+        // Mettre à jour le graphique comparatif
+        function updateComparisonChart() {
+            const regionNames = Object.keys(regionsMaroc);
+            const regionAverages = regionNames.map(region => getRegionAverageTemp(region));
+            
+            comparisonChart.data.datasets[0].data = regionAverages;
+            comparisonChart.update();
+        }
+
+        // Gestionnaire du sélecteur de région
+        document.getElementById('region-selector').addEventListener('change', function(e) {
+            currentRegion = e.target.value;
+            
+            if (currentRegion === 'all') {
+                showAllRegions();
+                map.setView([29, -8], 5);
+                hideRegionInfoPanel();
+            } else {
+                showSpecificRegion(currentRegion);
+            }
+            
+            updateRegionalStatistics(currentRegion);
+        });
+
+        // Gestionnaire du sélecteur de mois
+        document.getElementById('month-selector').addEventListener('change', function(e) {
+            changeMonth(parseInt(e.target.value) - 1);
+        });
+
+        // Afficher la carte régionale
+        function showRegionalMap() {
+            if (currentRegion === 'all') {
+                showAllRegions();
+            } else {
+                showSpecificRegion(currentRegion);
+            }
+        }
+
+        // Réinitialiser la vue
+        function resetView() {
+            currentRegion = 'all';
+            document.getElementById('region-selector').value = 'all';
+            showAllRegions();
+            map.setView([29, -8], 5);
+            hideRegionInfoPanel();
+            updateRegionalStatistics('all');
+        }
+
+        // Exporter les données régionales
+        function exportRegionalData() {
+            const currentData = getCurrentMonthData();
+            const dataToExport = currentRegion === 'all' ? currentData : {[currentRegion]: currentData[currentRegion]};
+            const dataStr = JSON.stringify(dataToExport, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `donnees_temperature_${currentRegion === 'all' ? 'maroc' : currentRegion}_${monthNames[currentMonth]}_2025.json`;
+            link.click();
+        }
+
+        // Plein écran
+        function toggleFullscreen() {
+            const elem = document.getElementById('map-container');
+            if (!document.fullscreenElement) {
+                elem.requestFullscreen().catch(err => {
+                    console.log(`Erreur plein écran: ${err.message}`);
+                });
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        // Initialiser la carte au chargement
+        document.addEventListener('DOMContentLoaded', initMap);
+    </script>
+</body>
+</html>

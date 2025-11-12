@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projet Web Mapping 2025</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 50px;
+            text-align: center;
+            max-width: 800px;
+            width: 90%;
+        }
+
+        .logo {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 40px;
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.8em;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+            font-weight: 500;
+        }
+
+        .team {
+            color: #888;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+            font-style: italic;
+        }
+
+        .supervisor {
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 1em;
+            font-weight: 500;
+        }
+
+        .description {
+            color: #555;
+            margin-bottom: 40px;
+            line-height: 1.6;
+            font-size: 1.1em;
+        }
+
+        .exercises-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 40px 0;
+        }
+
+        .exercise-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            cursor: pointer;
+            text-decoration: none;
+            display: block;
+            color: inherit;
+        }
+
+        .exercise-card:hover {
+            transform: translateY(-5px);
+            border-color: #667eea;
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.2);
+        }
+
+        .exercise-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .exercise-title {
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        .exercise-desc {
+            color: #666;
+            font-size: 0.9em;
+            line-height: 1.4;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            margin: 20px 10px;
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #667eea;
+            border: 2px solid #667eea;
+            padding: 12px 30px;
+            font-size: 1em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            margin: 10px;
+        }
+
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .team-members {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .member {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 0.9em;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .info-box {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+            border-left: 5px solid #667eea;
+        }
+
+        .info-title {
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .info-content {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        footer {
+            margin-top: 40px;
+            color: #999;
+            font-size: 0.9em;
+            border-top: 1px solid #eee;
+            padding-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            🗺️
+        </div>
+        
+        <h1>Projet Web Mapping 2025</h1>
+        <div class="subtitle">Visualisation Avancée de Données Géospatiales</div>
+        
+        <div class="team">
+            Réalisé par 
+        </div>
+
+        <div class="team-members">
+            <div class="member">AMMI Chaima</div>
+            <div class="member">KRABECH Zakariae</div>
+            <div class="member">ACHRAU Anas</div>
+            <div class="member">HABADI Elbachir</div>
+        </div>
+
+        <div class="supervisor">
+            👨‍🏫 Encadré par : Mr. HAJJI Hicham
+        </div>
+
+        <p class="description">
+            Exploration complète des technologies de web mapping moderne à travers trois exercices pratiques 
+            couvrant le traitement géospatial, la visualisation de données massives et l'optimisation d'images 
+            haute résolution .
+        </p>
+
+        <div class="exercises-grid">
+            <a href="Carte_interactive.html" class="exercise-card">
+                <div class="exercise-icon">🌡️</div>
+                <div class="exercise-title">Carte Interactive</div>
+                <div class="exercise-desc">Température du Maroc par région - Visualisation en temps réel</div>
+            </a>
+
+            <div class="exercise-card" onclick="showExercise(1)">
+                <div class="exercise-icon">⚙️</div>
+                <div class="exercise-title">Serveur WPS et exécution de traitements géospatiaux</div>
+                
+            </div>
+
+            <div class="exercise-card" onclick="showExercise(2)">
+                <div class="exercise-icon">🌡️🔄</div>
+                <div class="exercise-title">Visualisation de la température avec WMS, tuiles et WebGL</div>
+                
+            </div>
+        </div>
+
+        <div class="exercises-grid">
+            <div class="exercise-card" onclick="showExercise(3)">
+                <div class="exercise-icon">🛰️</div>
+                <div class="exercise-title">Visualisation d’images drones et satellites via GeoServer</div>
+                <div class="exercise-desc">optimisation d’images haute résolution dans GeoServer.</div>
+            </div>
+        </div>
+
+        <a href="Projet Web Mapping 2025.pdf" class="btn-secondary" target="_blank">
+            📄 Voir le PDF du Projet
+        </a>
+
+        <div class="info-box">
+            <div class="info-title">🎯 Objectifs du Projet</div>
+            <div class="info-content">
+                • Maîtriser les serveurs WPS et processus géospatiaux<br>
+                • Visualiser des données climatiques massives en temps réel<br>
+                • Optimiser la publication d'images haute résolution<br>
+                • Développer des interfaces cartographiques interactives
+            </div>
+        </div>
+
+        <footer>
+            Projet Académique - Web Mapping 2025 | Données ECMWF, GeoServer & Technologies Open Source
+        </footer>
+    </div>
+
+    <script>
+        // Animation simple au chargement
+        document.addEventListener('DOMContentLoaded', function() {
+            const container = document.querySelector('.container');
+            container.style.opacity = '0';
+            container.style.transform = 'translateY(20px)';
+            
+            setTimeout(() => {
+                container.style.transition = 'all 0.8s ease';
+                container.style.opacity = '1';
+                container.style.transform = 'translateY(0)';
+            }, 100);
+        });
+
+        // Fonction pour afficher les détails des exercices
+        function showExercise(exerciseNum) {
+            const exercises = {
+                1: "Serveur WPS avec 3 processus géospatiaux pour le Maroc",
+                2: "Visualisation de données ERA5/GraphCast en Web Mapping", 
+                3: "Optimisation d'images drones/satellites avec GeoServer"
+            };
+            
+            alert(`Exercice ${exerciseNum}: ${exercises[exerciseNum]}`);
+        }
+
+        // Animation des cartes d'exercices
+        const cards = document.querySelectorAll('.exercise-card');
+        cards.forEach((card, index) => {
+            card.style.animationDelay = `${index * 0.2}s`;
+        });
+    </script>
+</body>
+</html>
